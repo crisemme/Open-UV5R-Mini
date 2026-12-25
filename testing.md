@@ -1017,3 +1017,5 @@ NRF radio with an ESP32 test speaker and, in earlier builds, a Windows PC. A per
 
 - [x] NRFB V0.05 HW1.7: reporter booted the experimental build and reported working EXP seek and RSSI bar; BASE found no stations (2026-12-25, qualitative field test).
 - [ ] FM-SEEK-EXP01, NRFB V0.05: same frequency, antenna and radio, compare BASE and EXP with the cable trace; test cancel, wrap, EXIT and manual tuning.
+
+- [ ] FM RADIO 2.4 (fm-seek-final): repeat the EXP seek hardware test without a selector; confirm RSSI, manual tune, cancel and wrap.

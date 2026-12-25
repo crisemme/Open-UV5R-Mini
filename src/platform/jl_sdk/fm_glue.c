@@ -442,7 +442,7 @@ void cpu_assert_debug(void) { glue_show(7); gFmAsserts++; }
 void p33_soft_reset(void) { glue_show(8); gFmResets++; }
 void cpu_reset(void) { glue_show(9); gFmResets++; }
 
-/* FM-SEEK-EXP01: the library also uses this flag for its adjacent-channel detection history.
+/* FM SEEK: the library also uses this flag for its adjacent-channel detection history.
  * Scope it to a synchronous SEEK probe, never to manual tuning or VFO WFM. */
 static volatile uint8_t s_fm_scan_status;
 void FMGLUE_ScanStatus(bool active) { s_fm_scan_status = active ? 1u : 0u; }

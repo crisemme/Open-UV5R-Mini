@@ -1475,27 +1475,28 @@ bool FMRX_Tune(uint32_t khz)
 	return found;
 }
 
-/* Local A/B experiment. A zero origin continues the previous scan; a nonzero origin marks a start or wrap.
- * The SDK already runs fm_agc during FM open. Do not retrim gain or change its thresholds in EXP01. */
-bool FMRX_SeekProbe(uint32_t khz, uint32_t origin, bool experimental)
+/* A zero origin continues the previous scan; a nonzero origin marks a start or wrap.
+ * Keep the former experiment selector argument for ABI compatibility; SEEK always uses scan context.
+ * The SDK already runs fm_agc during FM open; leave its gain and thresholds unchanged. */
+bool FMRX_SeekProbe(uint32_t khz, uint32_t origin, bool reserved)
 {
+	(void)reserved;
 	if (!s_open || !(s_mode & FMRX_RX) || khz < FMRX_MIN_KHZ || khz > FMRX_MAX_KHZ)
 		return false;
-	if (experimental && origin)
+	if (origin)
 		save_scan_freq_org(origin);
 	uint32_t start = SYSTEM_Ms();
-	FMGLUE_ScanStatus(experimental);
+	FMGLUE_ScanStatus(true);
 	uint8_t result = fm_inside_freq_set(khz);
 	uint32_t elapsed = SYSTEM_Ms() - start;
-	/* Both A and B report the detector's cached levels, without a second ADC measurement or retune. */
-	FMGLUE_ScanStatus(true);
+	/* Report the detector's cached levels, without a second ADC measurement or retune. */
 	int rssi = (int8_t)fm_inside_rssi_read();
 	int cnr = fm_inside_cnr_read();
 	FMGLUE_ScanStatus(false);
 	RDS_Reset(0);
 	if (DEBUG_ON) {
-		/* The blocking cable log is after the timed call. It adds time between probes in both modes. */
-		ls("FMSEEK m="); ld(experimental);
+		/* The blocking cable log is after the timed call. It adds time between probes. */
+		ls("FMSEEK m="); ld(1); /* preserve the EXP01 trace format */
 		ls(" f="); ld(khz);
 		ls(" o="); ld(origin);
 		ls(" ret="); ld(result);

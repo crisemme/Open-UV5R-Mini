@@ -54,7 +54,7 @@ static uint8_t  s_vol = 10;
 static uint32_t s_typed_v;
 static uint8_t  s_typed;
 static bool     s_seek;
-static bool     s_seek_first, s_seek_exp;
+static bool     s_seek_first;
 static uint32_t s_seek_from;
 static uint16_t s_seek_left;
 static uint16_t s_ms, s_msg_ms;
@@ -111,7 +111,7 @@ static void say(const char *t, bool warn)
 
 static void hint(void)
 {
-	copy(s_f.bottom, s_seek ? (s_seek_exp ? "SEEK EXP..." : "SEEK BASE...") : "=SEEK MENU A/B TEST", sizeof s_f.bottom);
+	copy(s_f.bottom, s_seek ? "SEARCHING..." : "=SEEK A/B RDS * F+UP", sizeof s_f.bottom);
 	s_f.bottom_warn = false;
 }
 
@@ -477,7 +477,6 @@ static void enter(void)
 		s_vol = APP_FmVolume();
 	s_typed = 0;
 	s_seek = false;
-	s_seek_exp = true;
 	s_ms = 0;
 	s_msg_ms = 0;
 	s_f = (UiFm_t){ 0 };
@@ -581,9 +580,6 @@ static AppsResult_t key(KEY_Code_t k)
 		s_seek = false;
 		tune(k == KEY_ACT_UP ? s_khz + FM_SEEK_STEP : s_khz - FM_SEEK_STEP);
 		hint();
-	} else if (k == KEY_ACT_MENU && !s_seek && (s_mode & FMRX_RX)) {
-		s_seek_exp = !s_seek_exp;
-		say(s_seek_exp ? "SEEK EXP: SCAN FLAG" : "SEEK BASE: OPEN", false);
 	} else if (k == KEY_EQUALS && (s_mode & FMRX_RX)) {
 		s_seek = !s_seek;
 		s_seek_first = s_seek;
@@ -650,7 +646,7 @@ static AppsResult_t tick(bool full)
 		s_seek_first = false;
 		s_khz = f;
 		freq_text();
-		if (FMRX_SeekProbe(f, origin, s_seek_exp) || f == s_seek_from || --s_seek_left == 0u) {
+		if (FMRX_SeekProbe(f, origin, true) || f == s_seek_from || --s_seek_left == 0u) {
 			s_seek = false;
 			hint();
 		}
@@ -690,5 +686,5 @@ static AppsResult_t tick(bool full)
 	return APPS_STAY;
 }
 
-const AppDef_t APP_FM = { "FM RADIO", enter, key, tick, leave, false, false, "UP/DN   TUNE\n0-9     FREQUENCY\n=       SEEK ON/OFF\nMENU    BASE/EXP\n" APP_FMTX_HELP "* F+DN  VOLUME -\nF+UP    VOLUME +\nA/B     RDS PAGE\nEXIT    LEAVE", 0 };
+const AppDef_t APP_FM = { "FM RADIO", enter, key, tick, leave, false, false, "UP/DN   TUNE\n0-9     FREQUENCY\n=       SEEK ON/OFF\n" APP_FMTX_HELP "* F+DN  VOLUME -\nF+UP    VOLUME +\nA/B     RDS PAGE\nEXIT    LEAVE", 0 };
 #endif

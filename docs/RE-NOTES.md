@@ -587,6 +587,10 @@ fm_inside. Its tuning wrapper at 0x01E3DE4C scales 10 kHz to kHz and calls 0x020
   detector result, cached signed RSSI/CNR and elapsed milliseconds. Field test (2026-12-25): the reporter successfully booted the NRFB V0.05 HW1.7 build and reported
   working EXP seek with the RSSI bar, versus no stations found in BASE. Qualitative, on one radio;
   per-frequency traces, measured timing and calibrated sensitivity remain unverified.
+- FM RADIO 2.4 (fm-seek-final): always uses the EXP scan path, with no BASE/EXP selector.
+  The former boolean argument is reserved and ignored for ABI compatibility. The FMSEEK
+  debug format retains m=1, and the RSSI meter, manual tuning and thresholds are unchanged.
+  The final build itself still needs hardware validation.
 
 #### FM receiver: what our FM radio is built on (2026-11-24)
 
