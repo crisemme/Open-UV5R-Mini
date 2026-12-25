@@ -1,5 +1,46 @@
 # Open-UV5R-Mini
 
+## FM Broadcast Enhancements — this fork
+
+**FM-SEEK-EXP01 | Hardware-tested on December 25, 2026**
+
+This fork investigates and improves FM broadcast station seeking on the Baofeng UV-5R Mini.
+On a physical **NRFB V0.05, hardware V1.7** radio, the experimental seek mode successfully
+found broadcast stations where the baseline mode found none.
+
+<p align="center">
+  <img src="docs/images/fm-seek-exp.jpg" width="360" alt="UV-5R Mini FM radio at 91.2 MHz in stereo, with the RSSI bar and SEEK EXP active">
+</p>
+<p align="center"><em>Real hardware: FM Radio at 91.2 MHz, stereo, signal-strength bar and SEEK EXP active.</em></p>
+
+### BASE vs EXP
+
+| | BASE (open firmware path) | EXP (this experiment) |
+| --- | --- | --- |
+| Station detection | SDK detector without scan status | SDK detector with scan status and saved scan origin |
+| Adjacent-channel history | Not enabled by the seek probe | Enabled through the SDK's native scan path |
+| Field test on NRFB V0.05 HW1.7 | No stations found | Stations detected successfully |
+
+Both modes retain the same existing detection thresholds, AGC setup and scan range.
+EXP scopes the scan flag to the synchronous seek probe, rather than changing manual tuning or VFO WFM.
+The FM Radio app also includes an RSSI signal-strength bar, with support for signed, dBm-like receiver readings.
+Use **MENU** in the FM Radio app to switch BASE/EXP and **=** to start or stop seeking. EXP is selected by default.
+Debug builds provide `FMSEEK` cable traces with frequency, scan origin, detector result, cached RSSI/CNR and elapsed time.
+
+**[Browse the experimental branch](https://github.com/crisemme/Open-UV5R-Mini/tree/fm-seek-exp01)** ·
+[Compare source changes against upstream](https://github.com/MegaTheLEGEND/Open-UV5R-Mini/compare/aa89977714ebc5619215b2111a5ac0c5e0b047a4...crisemme:Open-UV5R-Mini:fm-seek-exp01) ·
+[Technical reverse-engineering notes](https://github.com/crisemme/Open-UV5R-Mini/blob/fm-seek-exp01/docs/RE-NOTES.md#nrfb-v005-hw17-fm-seek-fm-seek-exp01-2026-12-25) ·
+[Hardware test notes](https://github.com/crisemme/Open-UV5R-Mini/blob/fm-seek-exp01/testing.md#fm-seek-fm-seek-exp01)
+
+**Validation status:** qualitative field test on one physical radio. Instrumented per-frequency A/B traces,
+measured seek timing, calibrated sensitivity and broader hardware compatibility remain to be verified.
+This is experimental firmware, not a general release or a guarantee of flash safety.
+
+The original project is [MegaTheLEGEND/Open-UV5R-Mini](https://github.com/MegaTheLEGEND/Open-UV5R-Mini).
+The upstream README follows unchanged.
+
+---
+
 Open-source firmware for the **Baofeng UV-5R Mini** (NRF kind, stock V0.27), written in C and built only with open
 tools. The idea is the same as the UV-K5's open firmware: a radio you can change yourself.
 
